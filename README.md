@@ -1,12 +1,36 @@
 # CampusCycle – Student Marketplace & Barter Exchange Platform
 
-![Build Status](https://img.shields.io/badge/build-passing-brightgreen) ![Java](https://img.shields.io/badge/java-21-orange) ![Servlets](https://img.shields.io/badge/servlet-4.0.1-blue) ![PostgreSQL](https://img.shields.io/badge/postgresql-15-blue) ![License](https://img.shields.io/badge/license-MIT-green) ![Vercel](https://img.shields.io/badge/vercel-ready-black) ![Docker](https://img.shields.io/badge/docker-ready-blue)
+![Build Status](https://img.shields.io/badge/build-passing-brightgreen) ![Java](https://img.shields.io/badge/java-21-orange) ![Servlets](https://img.shields.io/badge/servlet-4.0.1-blue) ![PostgreSQL](https://img.shields.io/badge/postgresql-15-blue) ![License](https://img.shields.io/badge/license-MIT-green) ![Vercel](https://img.shields.io/badge/vercel-live-black) ![Docker](https://img.shields.io/badge/docker-ready-blue)
 
 **Tagline:** *Reuse. Exchange. Save Money. Build a Sustainable Campus.*
+
+🌐 **Live Demo:** [https://campus-cycle-q556.vercel.app/](https://campus-cycle-q556.vercel.app/)
 
 ![CampusCycle Marketplace Preview](docs/preview.png)
 
 CampusCycle is a college-exclusive marketplace where verified students can **sell**, **buy**, **donate**, or **barter** items securely. Unlike traditional marketplaces, it encourages a circular campus economy through barter exchanges, donations, and sustainability tracking.
+
+---
+
+## 🔑 Test Credentials & Role Permissions
+
+The application includes pre-seeded roles for campus administrators and student traders:
+
+| Role | Email | Password | Permissions & Walkthrough Scope |
+|---|---|---|---|
+| **ADMIN** | `admin@college.edu` | `admin123` | **Campus Administration:** Moderate marketplace listings, approve student college verifications, resolve spam/fraud reports, and review environmental sustainability metrics. |
+| **STUDENT** | `rohan@college.edu` | `admin123` | **Marketplace Participant:** Post listings (Sell / Barter / Donate / Buy Request), propose 1:1 item barter trades, connect with sellers via direct WhatsApp chat, and claim free student donations. |
+
+> 💡 **Live Interactive Demo:** The live Vercel deployment features client-side persistence and sample listings across textbooks, calculators, dorm furniture, bicycles, and electronics. Evaluators can filter by category, submit barter trade offers, post new items, and test the `/api/health` JSON probe live.
+
+---
+
+## 💼 Resume Highlights (Why This Project Stands Out)
+
+- **Pure Java MVC Architecture:** Engineered with high-performance Java Servlets, JSP/JSTL views, and Data Access Object (DAO) patterns without bulky third-party bloat.
+- **Barter Engine & State Machine:** Implemented asynchronous item-for-item exchange workflows (`PENDING` ➔ `ACCEPTED` / `REJECTED`) with transactional safety.
+- **Sustainability Metrics:** Tracks campus carbon footprint reduction, student monetary savings, and cubic meters of landfill diverted in real-time.
+- **Secure Persistence:** BCrypt password salting and hashing, parameterized SQL queries preventing SQL injection, and automated schema migration scripts.
 
 ---
 

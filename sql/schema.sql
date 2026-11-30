@@ -174,3 +174,29 @@ SELECT 'Campus Admin', 'admin@college.edu',
        '$2a$10$9lrpsZb7CwNq0PC.xG9UlOM8KuzBT0XyEHpebpZHBV1flipfksIZi',
        'CampusCycle University', 'Administration', 'ADMIN', TRUE
 WHERE NOT EXISTS (SELECT 1 FROM users WHERE email = 'admin@college.edu');
+
+INSERT INTO users (name, email, password_hash, college, department, role, verified)
+SELECT 'Rohan Sharma', 'rohan@college.edu',
+       '$2a$10$9lrpsZb7CwNq0PC.xG9UlOM8KuzBT0XyEHpebpZHBV1flipfksIZi',
+       'CampusCycle University', 'Computer Science & Engineering', 'STUDENT', TRUE
+WHERE NOT EXISTS (SELECT 1 FROM users WHERE email = 'rohan@college.edu');
+
+INSERT INTO listings (user_id, category_id, title, description, listing_type, condition_type, price, barter_wanted, pickup_location, status)
+SELECT u.id, c.id, 'Engineering Mathematics Vol 1 & 2', 'Complete BS Grewal Higher Engineering Math with solved question bank.', 'SELL', 'LIKE_NEW', 350.00, NULL, 'Library Gate', 'ACTIVE'
+FROM users u, categories c WHERE u.email = 'rohan@college.edu' AND c.name = 'Textbooks'
+AND NOT EXISTS (SELECT 1 FROM listings WHERE title = 'Engineering Mathematics Vol 1 & 2');
+
+INSERT INTO listings (user_id, category_id, title, description, listing_type, condition_type, price, barter_wanted, pickup_location, status)
+SELECT u.id, c.id, 'Casio FX-991EX Scientific Calculator', 'ClassWiz advanced scientific calculator with QR code function. Required for engineering.', 'BARTER', 'LIKE_NEW', 0.00, 'Wireless Mouse or Mechanical Keyboard', 'Hostel Block B', 'ACTIVE'
+FROM users u, categories c WHERE u.email = 'rohan@college.edu' AND c.name = 'Calculators'
+AND NOT EXISTS (SELECT 1 FROM listings WHERE title = 'Casio FX-991EX Scientific Calculator');
+
+INSERT INTO listings (user_id, category_id, title, description, listing_type, condition_type, price, barter_wanted, pickup_location, status)
+SELECT u.id, c.id, 'Hero Sprint 21-Speed Mountain Bicycle', 'Well maintained 21-speed geared cycle with front suspension and dual disc brakes.', 'SELL', 'GOOD', 3200.00, NULL, 'Hostel 4 Cycle Stand', 'ACTIVE'
+FROM users u, categories c WHERE u.email = 'rohan@college.edu' AND c.name = 'Bicycle'
+AND NOT EXISTS (SELECT 1 FROM listings WHERE title = 'Hero Sprint 21-Speed Mountain Bicycle');
+
+INSERT INTO listings (user_id, category_id, title, description, listing_type, condition_type, price, barter_wanted, pickup_location, status)
+SELECT u.id, c.id, 'Complete First Year Notes & Lab Manuals (All Subjects)', 'Handwritten neat notes and bound lab records for Physics, Chem, Mechanics & Basic Electrical.', 'DONATE', 'GOOD', 0.00, NULL, 'Student Activity Center', 'ACTIVE'
+FROM users u, categories c WHERE u.email = 'rohan@college.edu' AND c.name = 'Lab Manuals'
+AND NOT EXISTS (SELECT 1 FROM listings WHERE title = 'Complete First Year Notes & Lab Manuals (All Subjects)');
