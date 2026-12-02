@@ -46,7 +46,11 @@ public class ListingCreateServlet extends HttpServlet {
             req.getSession().setAttribute("flash", "Listing submitted! It will appear after admin approval.");
             resp.sendRedirect(req.getContextPath() + "/profile");
         } catch (Exception e) {
-            req.setAttribute("error", "Failed to create listing.");
+            req.setAttribute("error", e.getMessage() != null ? e.getMessage() : "Failed to create listing.");
+            try {
+                req.setAttribute("categories", listingService.getCategories());
+                req.setAttribute("listingTypes", ListingType.values());
+            } catch (Exception ignored) {}
             req.getRequestDispatcher("/WEB-INF/jsp/listing-create.jsp").forward(req, resp);
         }
     }

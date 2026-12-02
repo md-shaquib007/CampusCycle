@@ -38,6 +38,9 @@ public class LoginServlet extends HttpServlet {
                 req.getRequestDispatcher("/WEB-INF/jsp/login.jsp").forward(req, resp);
                 return;
             }
+            if (req.getSession(false) != null) {
+                req.changeSessionId();
+            }
             SessionUtil.setUser(req, userOpt.get());
             String redirect = req.getParameter("redirect");
             if (redirect != null && !redirect.isBlank() && redirect.startsWith("/") && !redirect.startsWith("//")) {

@@ -21,6 +21,14 @@ public final class AppConfig {
 
     public static String get(String key) {
         if ("dbUrl".equals(key) || "db.url".equals(key)) {
+            String directDbEnv = System.getenv("DB_URL");
+            if (directDbEnv != null && !directDbEnv.isBlank()) {
+                return directDbEnv;
+            }
+            String camelDbEnv = System.getenv("dbUrl");
+            if (camelDbEnv != null && !camelDbEnv.isBlank()) {
+                return camelDbEnv;
+            }
             String neonUrl = System.getenv("neonDbUrl");
             if (neonUrl == null || neonUrl.isBlank()) {
                 neonUrl = System.getenv("NEON_DB_URL");

@@ -79,8 +79,12 @@ public class ListingService {
             listing.setPrice(BigDecimal.ZERO);
         } else {
             try {
-                listing.setPrice(priceStr != null && !priceStr.isBlank()
-                        ? new BigDecimal(priceStr) : BigDecimal.ZERO);
+                BigDecimal parsed = priceStr != null && !priceStr.isBlank()
+                        ? new BigDecimal(priceStr) : BigDecimal.ZERO;
+                if (parsed.compareTo(BigDecimal.ZERO) < 0) {
+                    return "Price cannot be negative.";
+                }
+                listing.setPrice(parsed);
             } catch (NumberFormatException e) {
                 return "Invalid price format.";
             }

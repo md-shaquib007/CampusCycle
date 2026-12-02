@@ -1,6 +1,8 @@
 package com.campuscycle.servlet;
 
 import com.campuscycle.dao.ListingFilter;
+import com.campuscycle.model.Listing;
+import com.campuscycle.model.ListingStatus;
 import com.campuscycle.model.ListingType;
 import com.campuscycle.model.User;
 import com.campuscycle.service.ListingService;
@@ -62,13 +64,20 @@ public class ListingServlet extends HttpServlet {
             User user = SessionUtil.getUser(req);
             Integer userId = user != null ? user.getId() : null;
 
-            listingService.view(id);
             var listingOpt = listingService.getById(id, userId);
             if (listingOpt.isEmpty()) {
                 resp.sendRedirect(req.getContextPath() + "/listings");
                 return;
             }
-            req.setAttribute("listing", listingOpt.get());
+            Listing listing = listingOpt.get();
+            boolean canView = listing.getStatus() == ListingStatus.ACTIVE
+                    || (user != null && (user.isAdmin() || listing.getUserId() == user.getId()));
+            if (!canView) {
+                resp.sendRedirect(req.getContextPath() + "/listings");
+                return;
+            }
+            listingService.view(id);
+            req.setAttribute("listing", listing);
             if (user != null) {
                 req.setAttribute("myListings", listingService.getActiveUserListings(user.getId()));
             }
@@ -83,11 +92,11 @@ public class ListingServlet extends HttpServlet {
         filter.setQuery(req.getParameter("q"));
         String categoryId = req.getParameter("categoryId");
         if (categoryId != null && !categoryId.isBlank()) {
-            filter.setCategoryId(Integer.parseInt(categoryId));
+            try { filter.setCategoryId(Integer.parseInt(categoryId)); } catch (NumberFormatException ignored) {}
         }
         String type = req.getParameter("type");
         if (type != null && !type.isBlank()) {
-            filter.setListingType(ListingType.fromString(type));
+            try { filter.setListingType(ListingType.fromString(type)); } catch (IllegalArgumentException ignored) {}
         }
         filter.setFreeOnly("true".equals(req.getParameter("free")));
         filter.setUnder500("true".equals(req.getParameter("under500")));

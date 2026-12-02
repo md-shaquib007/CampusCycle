@@ -68,10 +68,8 @@ public class BarterService {
         Listing target = targetOpt.get();
         Listing offered = offeredOpt.get();
 
-        boolean isTargetOwner = target.getUserId() == userId;
-        boolean isOfferedOwner = offered.getUserId() == userId;
-        if (!isTargetOwner && !isOfferedOwner) {
-            return "You are not authorized to accept this proposal.";
+        if (target.getUserId() != userId) {
+            return "Only the listing owner can accept this proposal.";
         }
         if (!"PENDING".equals(proposal.getStatus())) {
             return "Proposal is no longer pending.";

@@ -76,6 +76,7 @@
         .search-bar input { flex: 1; min-width: 240px; }
 
         /* Banner */
+        #impact, #browse { scroll-margin-top: 84px; }
         .sustainability-banner {
             background: #e8f5e9;
             border: 1px solid #c8e6c9;
@@ -114,6 +115,8 @@
             overflow: hidden;
             box-shadow: var(--shadow);
             transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            flex-direction: column;
         }
         .card:hover { transform: translateY(-4px); box-shadow: 0 8px 30px rgba(27, 122, 78, 0.15); }
         .card-img {
@@ -124,7 +127,7 @@
             justify-content: center;
             font-size: 3.5rem;
         }
-        .card-body { padding: 1.2rem; }
+        .card-body { padding: 1.2rem; display: flex; flex-direction: column; flex: 1; }
         .card-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 0.4rem; color: var(--text); }
         .card-meta { font-size: 0.85rem; color: var(--muted); margin-bottom: 1rem; }
 
@@ -156,16 +159,17 @@
         .btn-primary:hover { background: var(--primary-dark); }
         .btn-sm { padding: 0.4rem 0.8rem; font-size: 0.85rem; }
 
-        .card-footer-btns { display: flex; gap: 0.5rem; margin-top: 1rem; }
+        .card-footer-btns { display: flex; gap: 0.5rem; margin-top: auto; padding-top: 0.75rem; }
         .btn-action {
             flex: 1;
-            padding: 0.55rem;
+            padding: 0.5rem 0.45rem;
             border-radius: 6px;
             font-weight: 600;
-            font-size: 0.85rem;
+            font-size: 0.8rem;
             border: none;
             cursor: pointer;
             text-align: center;
+            white-space: nowrap;
         }
 
         /* Modals */
@@ -256,7 +260,7 @@
     <main class="container">
         <!-- Search Bar -->
         <div class="search-bar">
-            <input type="text" id="searchInput" placeholder="Search textbooks, calculators, dorm gear..." onkeyup="applyFilters()">
+            <input type="text" id="searchInput" placeholder="Search textbooks, calculators, dorm gear..." oninput="applyFilters()">
             <select id="categorySelect" onchange="applyFilters()">
                 <option value="ALL">All Categories</option>
                 <option value="Textbooks">Textbooks & Notes</option>
@@ -281,11 +285,11 @@
 
         <!-- Filter Bar -->
         <div class="filter-bar" id="browse">
-            <button class="filter-btn active" onclick="setFilterType('ALL', this)">All Listings</button>
-            <button class="filter-btn" onclick="setFilterType('BARTER', this)"><i class="fa-solid fa-handshake"></i> Barter Exchange</button>
-            <button class="filter-btn" onclick="setFilterType('SELL', this)"><i class="fa-solid fa-tag"></i> For Sale</button>
-            <button class="filter-btn" onclick="setFilterType('DONATE', this)"><i class="fa-solid fa-gift"></i> Free / Donate</button>
-            <button class="filter-btn" onclick="setFilterType('BUY', this)"><i class="fa-solid fa-magnifying-glass"></i> Buying Wanted</button>
+            <button class="filter-btn active" data-type="ALL" onclick="setFilterType('ALL', this)">All Listings</button>
+            <button class="filter-btn" data-type="BARTER" onclick="setFilterType('BARTER', this)"><i class="fa-solid fa-handshake"></i> Barter Exchange</button>
+            <button class="filter-btn" data-type="SELL" onclick="setFilterType('SELL', this)"><i class="fa-solid fa-tag"></i> For Sale</button>
+            <button class="filter-btn" data-type="DONATE" onclick="setFilterType('DONATE', this)"><i class="fa-solid fa-gift"></i> Free / Donate</button>
+            <button class="filter-btn" data-type="BUY" onclick="setFilterType('BUY', this)"><i class="fa-solid fa-magnifying-glass"></i> Buying Wanted</button>
         </div>
 
         <!-- Items Grid -->
@@ -499,6 +503,18 @@
                 color: "#dc2626",
                 description: "Rechargeable USB clip-on desk fan and dimmable LED study light. Moving out, free to any junior.",
                 seller: "Nikhil Verma (Hostel E-201)"
+            },
+            {
+                id: 9,
+                title: "Wanted: Mechanical Keyboard or USB-C Hub",
+                category: "Electronics",
+                type: "BUY",
+                price: 30.00,
+                icon: "fa-keyboard",
+                bg: "#f3e8ff",
+                color: "#7e22ce",
+                description: "Looking to buy a compact 65% mechanical keyboard or USB-C multiport hub before finals week.",
+                seller: "Kabir Sen (Hostel D-105)"
             }
         ];
 
@@ -583,24 +599,47 @@
 
         function getActionBtn(item) {
             if (item.type === 'BARTER') {
-                return `<button onclick="openBarterModal('${escapeHtml(item.title)}')" class="btn-action" style="background:var(--primary); color:white;">
+                return `<button onclick="openBarterModal(${item.id})" class="btn-action" style="background:var(--primary); color:white;">
                             <i class="fa-solid fa-handshake"></i> Propose Trade
                         </button>`;
             } else if (item.type === 'DONATE') {
-                return `<button onclick="alert('Donation claimed! Contact seller via email.')" class="btn-action" style="background:#16a34a; color:white;">
+                if (item.claimed) {
+                    return `<button disabled class="btn-action" style="background:#cbd5e1; color:#475569; cursor:not-allowed;">
+                                <i class="fa-solid fa-check"></i> Claimed
+                            </button>`;
+                }
+                return `<button onclick="claimDonation(${item.id})" class="btn-action" style="background:#16a34a; color:white;">
                             <i class="fa-solid fa-gift"></i> Claim Free
                         </button>`;
             } else {
-                return `<button onclick="window.open('https://wa.me/?text=Hi%2C%20I%20am%20interested%20in%20your%20listing%20' + encodeURIComponent(item.title) + '%20on%20CampusCycle', '_blank')" class="btn-action" style="background:#25D366; color:white;">
+                return `<button onclick="contactSeller(${item.id})" class="btn-action" style="background:#25D366; color:white;">
                             <i class="fa-brands fa-whatsapp"></i> WhatsApp Seller
                         </button>`;
             }
         }
 
+        function contactSeller(id) {
+            const item = listings.find(i => i.id === id);
+            if (!item) return;
+            const msg = `Hi, I am interested in your listing "${item.title}" on CampusCycle`;
+            window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank', 'noopener,noreferrer');
+        }
+
+        function claimDonation(id) {
+            const item = listings.find(i => i.id === id);
+            if (!item || item.claimed) return;
+            item.claimed = true;
+            localStorage.setItem('campuscycle_listings', JSON.stringify(listings));
+            renderListings();
+            closeModal('detailModal');
+            alert(`Donation claimed for "${item.title}"! Contact ${item.seller} for campus pickup.`);
+        }
+
         function setFilterType(type, btn) {
             currentFilterType = type;
             document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
+            const targetBtn = btn || document.querySelector(`.filter-btn[data-type="${type}"]`);
+            if (targetBtn) targetBtn.classList.add('active');
             renderListings();
         }
 
@@ -622,17 +661,20 @@
                 res.innerHTML = "✓ Perfect 1:1 Fair Exchange! No cash top-up needed.";
                 res.style.color = "#059669";
             } else if (diff > 0) {
-                res.innerHTML = "Suggested top-up: Add ₹" + diff + " in cash to balance trade.";
+                res.innerHTML = "Suggested top-up: Add $" + diff + " in cash to balance trade.";
                 res.style.color = "#d97706";
             } else {
-                res.innerHTML = "Your item is worth ₹" + Math.abs(diff) + " more! Request cash top-up from seller.";
+                res.innerHTML = "Your item is worth $" + Math.abs(diff) + " more! Request cash top-up from seller.";
                 res.style.color = "#2563eb";
             }
         }
 
-        function openBarterModal(title, price) {
-            if (price && document.getElementById('barterTargetValue')) {
-                document.getElementById('barterTargetValue').value = price;
+        function openBarterModal(idOrTitle, price) {
+            const item = typeof idOrTitle === 'number' ? listings.find(i => i.id === idOrTitle) : null;
+            const title = item ? item.title : String(idOrTitle);
+            const targetPrice = item ? (item.price || 25) : price;
+            if (targetPrice && document.getElementById('barterTargetValue')) {
+                document.getElementById('barterTargetValue').value = targetPrice;
                 calcBarterDiff();
             }
             document.getElementById('barterItemTarget').innerText = "Target Item: " + title;
@@ -724,7 +766,7 @@
         }
 
         function escapeHtml(str) {
-            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
         }
 
         // Initial Render

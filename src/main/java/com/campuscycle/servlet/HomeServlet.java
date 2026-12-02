@@ -15,7 +15,7 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 
-@WebServlet(urlPatterns = {"/", "/home"})
+@WebServlet(urlPatterns = {"/home"})
 public class HomeServlet extends HttpServlet {
     private final ListingService listingService = new ListingService();
     private final SustainabilityDAO sustainabilityDAO = new SustainabilityDAO();

@@ -16,8 +16,8 @@
         <table>
             <thead>
                 <tr>
-                    <th>You Want</th>
-                    <th>You Offer</th>
+                    <th>Requested Item</th>
+                    <th>Offered In Exchange</th>
                     <th>From</th>
                     <th>Status</th>
                     <th>Action</th>

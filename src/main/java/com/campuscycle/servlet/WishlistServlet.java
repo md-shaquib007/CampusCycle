@@ -26,7 +26,7 @@ public class WishlistServlet extends HttpServlet {
             boolean added = listingService.toggleWishlist(user.getId(), listingId);
             req.getSession().setAttribute("flash", added ? "Added to wishlist!" : "Removed from wishlist.");
             String redirect = req.getParameter("redirect");
-            if (redirect != null && redirect.startsWith("/")) {
+            if (redirect != null && redirect.startsWith("/") && !redirect.startsWith("//")) {
                 resp.sendRedirect(req.getContextPath() + redirect);
             } else {
                 resp.sendRedirect(req.getContextPath() + "/listing?id=" + listingId);

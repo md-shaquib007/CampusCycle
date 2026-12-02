@@ -39,13 +39,29 @@ public class ProfileServlet extends HttpServlet {
             resp.sendRedirect(req.getContextPath() + "/login");
             return;
         }
-        user.setName(req.getParameter("name"));
-        user.setDepartment(req.getParameter("department"));
-        user.setSemester(req.getParameter("semester"));
-        user.setHostel(req.getParameter("hostel"));
-        user.setPhone(req.getParameter("phone"));
+        String name = req.getParameter("name");
+        if (name == null || name.isBlank()) {
+            req.getSession().setAttribute("flashError", "Name cannot be blank.");
+            resp.sendRedirect(req.getContextPath() + "/profile");
+            return;
+        }
+        User updated = new User();
+        updated.setId(user.getId());
+        updated.setEmail(user.getEmail());
+        updated.setRole(user.getRole());
+        updated.setVerified(user.isVerified());
+        updated.setName(name.trim());
+        updated.setDepartment(req.getParameter("department"));
+        updated.setSemester(req.getParameter("semester"));
+        updated.setHostel(req.getParameter("hostel"));
+        updated.setPhone(req.getParameter("phone"));
         try {
-            authService.updateProfile(user);
+            authService.updateProfile(updated);
+            user.setName(updated.getName());
+            user.setDepartment(updated.getDepartment());
+            user.setSemester(updated.getSemester());
+            user.setHostel(updated.getHostel());
+            user.setPhone(updated.getPhone());
             SessionUtil.setUser(req, user);
             req.getSession().setAttribute("flash", "Profile updated.");
         } catch (Exception e) {

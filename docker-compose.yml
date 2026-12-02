@@ -26,7 +26,7 @@ services:
     environment:
       PORT: 10000
       DB_URL: jdbc:postgresql://db:5432/campuscycle
-      DB_USER: campus_user
+      DB_USERNAME: campus_user
       DB_PASSWORD: campus_password
     depends_on:
       db:
