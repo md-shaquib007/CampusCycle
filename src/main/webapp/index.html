@@ -318,9 +318,9 @@
                         <i class="fa-solid fa-calculator"></i> Fair Value Barter Calculator
                     </div>
                     <div style="display:flex; gap:10px; align-items:center;">
-                        <input type="number" id="barterOfferValue" placeholder="Your item's value (₹)" style="padding:6px 10px; font-size:0.85rem; border:1px solid #cbd5e1; border-radius:6px; flex:1;" oninput="calcBarterDiff()">
+                        <input type="number" id="barterOfferValue" placeholder="Your item's value ($)" style="padding:6px 10px; font-size:0.85rem; border:1px solid #cbd5e1; border-radius:6px; flex:1;" oninput="calcBarterDiff()">
                         <span style="font-size:0.85rem; color:#64748b;">vs</span>
-                        <input type="number" id="barterTargetValue" placeholder="Target item value (₹)" style="padding:6px 10px; font-size:0.85rem; border:1px solid #cbd5e1; border-radius:6px; flex:1;" oninput="calcBarterDiff()">
+                        <input type="number" id="barterTargetValue" placeholder="Target item value ($)" style="padding:6px 10px; font-size:0.85rem; border:1px solid #cbd5e1; border-radius:6px; flex:1;" oninput="calcBarterDiff()">
                     </div>
                     <div id="barterDiffResult" style="font-size:0.82rem; margin-top:6px; font-weight:600; color:#64748b;">
                         Enter values to calculate fair cash top-up
@@ -518,7 +518,13 @@
             }
         ];
 
-        let listings = JSON.parse(localStorage.getItem('campuscycle_listings')) || initialListings;
+        let savedListings = null;
+        try {
+            savedListings = JSON.parse(localStorage.getItem('campuscycle_listings'));
+        } catch (e) {}
+        let listings = Array.isArray(savedListings)
+            ? [...savedListings, ...initialListings.filter(seed => !savedListings.some(s => s.id === seed.id))]
+            : [...initialListings];
         let currentFilterType = 'ALL';
 
         function renderListings() {
