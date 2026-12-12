@@ -215,6 +215,26 @@
             font-family: inherit;
         }
 
+        /* Auth & Portal UI */
+        .btn-outline { background: #fff; color: var(--primary-dark); border: 1px solid var(--border); }
+        .btn-outline:hover { border-color: var(--primary); background: #f0fdf4; }
+        .user-pill { display: inline-flex; align-items: center; gap: 0.35rem; background: #e8f5e9; color: var(--primary-dark); border: 1px solid #bbf7d0; padding: 0.35rem 0.7rem; border-radius: 999px; font-size: 0.8rem; font-weight: 700; }
+        .wish-btn { background: transparent; border: none; cursor: pointer; font-size: 1.05rem; color: #94a3b8; padding: 0.15rem 0.3rem; }
+        .wish-btn.active { color: #e11d48; }
+        .tab-row { display: flex; gap: 0.45rem; flex-wrap: wrap; border-bottom: 1px solid var(--border); padding-bottom: 0.75rem; margin-bottom: 1rem; }
+        .tab-btn { padding: 0.4rem 0.8rem; border-radius: 999px; border: 1px solid var(--border); background: #fff; font-size: 0.82rem; font-weight: 600; cursor: pointer; color: var(--text); }
+        .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+        .portal-item { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; padding: 0.65rem 0.8rem; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 0.55rem; background: #fafcfb; flex-wrap: wrap; }
+        .status-chip { font-size: 0.72rem; font-weight: 700; padding: 0.18rem 0.5rem; border-radius: 999px; background: #e2e8f0; color: #334155; }
+        .status-chip.ok { background: #dcfce7; color: #166534; }
+        .status-chip.warn { background: #fef3c7; color: #92400e; }
+        .status-chip.danger { background: #fee2e2; color: #991b1b; }
+        .demo-toast { position: fixed; bottom: 1.25rem; right: 1.25rem; background: #1a2e24; color: #fff; padding: 0.7rem 1.1rem; border-radius: 10px; font-size: 0.88rem; z-index: 2000; box-shadow: 0 8px 25px rgba(0,0,0,0.25); display: none; max-width: 90vw; }
+        @media (max-width: 480px) {
+            .nav-links { gap: 0.5rem; font-size: 0.85rem; }
+            .hero h1 { font-size: 1.65rem; }
+        }
+
         /* Footer */
         .footer {
             background: var(--text);
@@ -235,13 +255,18 @@
                 <i class="fa-solid fa-recycle"></i> Campus<span>Cycle</span>
             </a>
             <div class="nav-links">
-                <a href="#browse"><i class="fa-solid fa-store"></i> Browse</a>
+                <a href="#browse" onclick="setFilterType('ALL', document.querySelector('[data-type=ALL]'))"><i class="fa-solid fa-store"></i> Browse</a>
                 <a href="#browse" onclick="setFilterType('BARTER', document.querySelector('[data-type=BARTER]'))"><i class="fa-solid fa-handshake"></i> Barter</a>
                 <a href="#browse" onclick="setFilterType('DONATE', document.querySelector('[data-type=DONATE]'))"><i class="fa-solid fa-gift"></i> Donate</a>
                 <a href="#impact"><i class="fa-solid fa-leaf"></i> Impact</a>
                 <button onclick="openPostModal()" class="btn btn-primary btn-sm">
                     <i class="fa-solid fa-plus"></i> Post Listing
                 </button>
+                <span id="authNavArea" style="display:inline-flex;align-items:center;gap:0.45rem;flex-wrap:wrap;">
+                    <button type="button" id="openAuthBtn" onclick="openAuthModal()" class="btn btn-outline btn-sm">
+                        <i class="fa-solid fa-user-shield"></i> Sign In / Demo
+                    </button>
+                </span>
                 <a href="api/health" target="_blank" style="font-size:0.8rem; padding:0.35rem 0.65rem; background:#e8f5e9; border-radius:12px; color:var(--primary-dark); font-weight:600;">
                     <i class="fa-solid fa-heart-pulse"></i> API Status
                 </a>
@@ -405,6 +430,71 @@
         </div>
     </div>
 
+    <!-- Sign In / Register / Role Demo Modal -->
+    <div class="modal-overlay" id="authModal">
+        <div class="modal-card">
+            <button class="modal-close" onclick="closeModal('authModal')">&times;</button>
+            <h2 style="margin-bottom:0.35rem;color:var(--primary);"><i class="fa-solid fa-user-shield"></i> CampusCycle Portal</h2>
+            <p style="font-size:0.86rem;color:var(--muted);margin-bottom:0.9rem;">Tries live Servlet API first and seamlessly switches to the persistent offline demo engine when backend is unreachable.</p>
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:1rem;padding:0.75rem;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;">
+                <span style="width:100%;font-size:0.78rem;font-weight:700;color:#166534;">Quick Demo Sign-In (1-Click):</span>
+                <button type="button" id="quickStudentBtn" onclick="quickDemoLogin('student@campus.edu')" class="btn btn-primary btn-sm"><i class="fa-solid fa-user-graduate"></i> Student Demo</button>
+                <button type="button" id="quickAdminBtn" onclick="quickDemoLogin('admin@campus.edu')" class="btn btn-outline btn-sm"><i class="fa-solid fa-shield-halved"></i> Admin Moderator</button>
+            </div>
+            <div class="tab-row">
+                <button type="button" id="authTabLogin" class="tab-btn active" onclick="switchAuthMode('login')">Sign In</button>
+                <button type="button" id="authTabRegister" class="tab-btn" onclick="switchAuthMode('register')">Register Student</button>
+            </div>
+            <form id="authLoginForm" onsubmit="handleAuthLogin(event)">
+                <div class="form-group">
+                    <label>Campus Email</label>
+                    <input type="email" id="authEmail" required placeholder="student@campus.edu or admin@campus.edu">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="authPassword" required placeholder="Test@123 or Admin@123">
+                </div>
+                <div id="authError" style="display:none;color:#dc2626;font-size:0.84rem;margin-bottom:0.75rem;"></div>
+                <button type="submit" class="btn btn-primary" style="width:100%;">Sign In</button>
+                <p style="font-size:0.78rem;color:var(--muted);margin-top:0.65rem;">Student: <code>student@campus.edu / Test@123</code> · Admin: <code>admin@campus.edu / Admin@123</code></p>
+            </form>
+            <form id="authRegisterForm" style="display:none;" onsubmit="handleAuthRegister(event)">
+                <div class="form-group">
+                    <label>Full Name *</label>
+                    <input type="text" id="regName" required placeholder="Priya Verma">
+                </div>
+                <div class="form-group">
+                    <label>Campus Email *</label>
+                    <input type="email" id="regEmail" required placeholder="priya@campus.edu">
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.6rem;">
+                    <div class="form-group">
+                        <label>Hostel / Block</label>
+                        <input type="text" id="regHostel" placeholder="Block B-210">
+                    </div>
+                    <div class="form-group">
+                        <label>Password *</label>
+                        <input type="password" id="regPassword" required minlength="6" placeholder="Min 6 chars">
+                    </div>
+                </div>
+                <div id="regError" style="display:none;color:#dc2626;font-size:0.84rem;margin-bottom:0.75rem;"></div>
+                <button type="submit" class="btn btn-primary" style="width:100%;">Create Student Account</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Role-Scoped Student & Admin Portal Modal -->
+    <div class="modal-overlay" id="portalModal">
+        <div class="modal-card" style="max-width:680px;">
+            <button class="modal-close" onclick="closeModal('portalModal')">&times;</button>
+            <div id="portalHeader" style="margin-bottom:0.75rem;"></div>
+            <div id="portalTabs" class="tab-row"></div>
+            <div id="portalBody"></div>
+        </div>
+    </div>
+
+    <div id="demoToast" class="demo-toast"></div>
+
     <script>
         // Initial Mock Database Items
         const initialListings = [
@@ -526,6 +616,412 @@
             ? [...savedListings, ...initialListings.filter(seed => !savedListings.some(s => s.id === seed.id))]
             : [...initialListings];
         let currentFilterType = 'ALL';
+        let currentBarterTarget = null;
+        let currentPortalTab = 'wishlist';
+
+        const DEMO_STORAGE_KEY = 'campuscycle_demo_v1';
+        const DEFAULT_DEMO_STATE = {
+            currentUser: null,
+            accounts: [
+                { id: 1, name: 'Rohan Sharma', email: 'student@campus.edu', password: 'Test@123', role: 'STUDENT', hostel: 'Hostel A-204', verified: true, suspended: false },
+                { id: 2, name: 'Campus Moderator', email: 'admin@campus.edu', password: 'Admin@123', role: 'ADMIN', hostel: 'Student Affairs Office', verified: true, suspended: false },
+                { id: 3, name: 'Aisha Khan', email: 'aisha@campus.edu', password: 'Test@123', role: 'STUDENT', hostel: 'Girls Hostel C-112', verified: false, suspended: false },
+                { id: 4, name: 'Vikram Mehta', email: 'vikram@campus.edu', password: 'Test@123', role: 'STUDENT', hostel: 'Hostel B-305', verified: true, suspended: false }
+            ],
+            wishlist: [1, 2],
+            barterOffers: [
+                { id: 901, listingId: 1, listingTitle: 'Macroeconomics 9th Edition', offerText: 'Discrete Math Textbook', offerValue: 30, targetValue: 35, cashDiff: 5, proposerEmail: 'student@campus.edu', proposerName: 'Rohan Sharma', status: 'PENDING', createdAt: '2026-12-10' }
+            ],
+            pendingModeration: [
+                { id: 9501, title: 'Mechanical Engineering Drawing Kit', category: 'Stationery', type: 'SELL', price: 18, icon: 'fa-pen-ruler', bg: '#ede9fe', color: '#6d28d9', description: 'Complete mini-drafter, compass set, and French curves in hard case.', seller: 'Aisha Khan (Hostel C-112)', ownerEmail: 'aisha@campus.edu', status: 'PENDING' },
+                { id: 9502, title: 'Arduino Uno Starter Robotics Kit', category: 'Electronics', type: 'BARTER', price: 28, icon: 'fa-microchip', bg: '#ecfeff', color: '#0e7490', description: 'Includes breadboard, ultrasonic sensor, jumper wires. Swap for DSA textbook.', seller: 'Vikram Mehta (Hostel B-305)', ownerEmail: 'vikram@campus.edu', status: 'PENDING' }
+            ],
+            reports: [
+                { id: 701, listingId: 5, listingTitle: 'Blue Yeti USB Microphone', reason: 'Confirm whether mic pop-filter is included in package.', reporterEmail: 'student@campus.edu', status: 'OPEN', createdAt: '2026-12-11' }
+            ]
+        };
+
+        function loadDemoState() {
+            try {
+                const raw = localStorage.getItem(DEMO_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    return {
+                        currentUser: parsed.currentUser || null,
+                        accounts: Array.isArray(parsed.accounts) && parsed.accounts.length ? parsed.accounts : DEFAULT_DEMO_STATE.accounts,
+                        wishlist: Array.isArray(parsed.wishlist) ? parsed.wishlist : [],
+                        barterOffers: Array.isArray(parsed.barterOffers) ? parsed.barterOffers : [],
+                        pendingModeration: Array.isArray(parsed.pendingModeration) ? parsed.pendingModeration : [],
+                        reports: Array.isArray(parsed.reports) ? parsed.reports : []
+                    };
+                }
+            } catch (e) {}
+            const fresh = JSON.parse(JSON.stringify(DEFAULT_DEMO_STATE));
+            saveDemoState(fresh);
+            return fresh;
+        }
+
+        function saveDemoState(st) {
+            localStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify(st));
+        }
+
+        function showToast(msg) {
+            const el = document.getElementById('demoToast');
+            if (!el) return;
+            el.textContent = msg;
+            el.style.display = 'block';
+            clearTimeout(window._ccToastTimer);
+            window._ccToastTimer = setTimeout(() => { el.style.display = 'none'; }, 3200);
+        }
+
+        function isOfflineResponse(res, text) {
+            if (!res) return true;
+            if (res.status === 404 || res.status === 405 || res.status >= 500) return true;
+            const ct = (res.headers.get('content-type') || '').toLowerCase();
+            if (ct.includes('text/html') || (text && text.trim().startsWith('<'))) return true;
+            return false;
+        }
+
+        async function tryBackendAuthOrOffline(url, bodyObj, onOffline) {
+            const ctrl = new AbortController();
+            const t = setTimeout(() => ctrl.abort(), 1800);
+            try {
+                const res = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                    body: JSON.stringify(bodyObj),
+                    signal: ctrl.signal
+                });
+                clearTimeout(t);
+                const text = await res.text().catch(() => '');
+                if (isOfflineResponse(res, text)) return onOffline();
+                try {
+                    const json = JSON.parse(text);
+                    if (!res.ok) return { ok: false, error: json.error || 'Authentication failed' };
+                    return { ok: true, user: json };
+                } catch (e) {
+                    return onOffline();
+                }
+            } catch (e) {
+                clearTimeout(t);
+                return onOffline();
+            }
+        }
+
+        function renderAuthNav() {
+            const st = loadDemoState();
+            const el = document.getElementById('authNavArea');
+            if (!el) return;
+            if (st.currentUser) {
+                const u = st.currentUser;
+                el.innerHTML = `
+                    <span id="demoUserPill" class="user-pill"><i class="fa-solid ${u.role === 'ADMIN' ? 'fa-shield-halved' : 'fa-user-graduate'}"></i> ${escapeHtml(u.name)} (${escapeHtml(u.role)})</span>
+                    <button type="button" id="openPortalBtn" onclick="openPortalModal()" class="btn btn-outline btn-sm"><i class="fa-solid fa-sliders"></i> ${u.role === 'ADMIN' ? 'Admin Panel' : 'My Portal'}</button>
+                    <button type="button" id="demoLogoutBtn" onclick="logoutDemo()" class="btn btn-outline btn-sm"><i class="fa-solid fa-right-from-bracket"></i></button>
+                `;
+            } else {
+                el.innerHTML = `
+                    <button type="button" id="openAuthBtn" onclick="openAuthModal()" class="btn btn-outline btn-sm">
+                        <i class="fa-solid fa-user-shield"></i> Sign In / Demo
+                    </button>
+                `;
+            }
+        }
+
+        function openAuthModal() {
+            document.getElementById('authError').style.display = 'none';
+            document.getElementById('regError').style.display = 'none';
+            switchAuthMode('login');
+            document.getElementById('authModal').classList.add('open');
+        }
+
+        function switchAuthMode(mode) {
+            document.getElementById('authLoginForm').style.display = mode === 'login' ? 'block' : 'none';
+            document.getElementById('authRegisterForm').style.display = mode === 'register' ? 'block' : 'none';
+            document.getElementById('authTabLogin').classList.toggle('active', mode === 'login');
+            document.getElementById('authTabRegister').classList.toggle('active', mode === 'register');
+        }
+
+        function quickDemoLogin(email) {
+            const st = loadDemoState();
+            const acc = st.accounts.find(a => a.email === email);
+            if (!acc) return;
+            if (acc.suspended) {
+                showToast('Account is suspended in demo moderation.');
+                return;
+            }
+            st.currentUser = { id: acc.id, name: acc.name, email: acc.email, role: acc.role, hostel: acc.hostel };
+            saveDemoState(st);
+            closeModal('authModal');
+            renderAuthNav();
+            renderListings();
+            showToast(`Offline Demo Active: Signed in as ${acc.name} (${acc.role})`);
+        }
+
+        async function handleAuthLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('authEmail').value.trim().toLowerCase();
+            const password = document.getElementById('authPassword').value;
+            const errEl = document.getElementById('authError');
+            errEl.style.display = 'none';
+
+            const res = await tryBackendAuthOrOffline('/campuscycle/login', { email, password }, () => {
+                const st = loadDemoState();
+                const acc = st.accounts.find(a => a.email.toLowerCase() === email && a.password === password);
+                if (!acc) return { ok: false, error: 'Invalid credentials. Try student@campus.edu / Test@123 or admin@campus.edu / Admin@123.' };
+                if (acc.suspended) return { ok: false, error: 'Your account is suspended by Campus Moderator.' };
+                st.currentUser = { id: acc.id, name: acc.name, email: acc.email, role: acc.role, hostel: acc.hostel };
+                saveDemoState(st);
+                return { ok: true, user: st.currentUser, offline: true };
+            });
+
+            if (!res.ok) {
+                errEl.textContent = res.error;
+                errEl.style.display = 'block';
+                return;
+            }
+            closeModal('authModal');
+            renderAuthNav();
+            renderListings();
+            showToast(`Signed in as ${res.user.name} (${res.user.role})${res.offline ? ' [Offline Demo]' : ''}`);
+        }
+
+        async function handleAuthRegister(e) {
+            e.preventDefault();
+            const name = document.getElementById('regName').value.trim();
+            const email = document.getElementById('regEmail').value.trim().toLowerCase();
+            const hostel = document.getElementById('regHostel').value.trim() || 'Campus Hostel';
+            const password = document.getElementById('regPassword').value;
+            const errEl = document.getElementById('regError');
+            errEl.style.display = 'none';
+
+            const res = await tryBackendAuthOrOffline('/campuscycle/register', { name, email, hostel, password }, () => {
+                const st = loadDemoState();
+                if (st.accounts.some(a => a.email.toLowerCase() === email)) {
+                    return { ok: false, error: 'Email already registered. Please sign in.' };
+                }
+                const newAcc = { id: Date.now(), name, email, password, role: 'STUDENT', hostel, verified: true, suspended: false };
+                st.accounts.push(newAcc);
+                st.currentUser = { id: newAcc.id, name: newAcc.name, email: newAcc.email, role: newAcc.role, hostel: newAcc.hostel };
+                saveDemoState(st);
+                return { ok: true, user: st.currentUser, offline: true };
+            });
+
+            if (!res.ok) {
+                errEl.textContent = res.error;
+                errEl.style.display = 'block';
+                return;
+            }
+            closeModal('authModal');
+            renderAuthNav();
+            renderListings();
+            showToast(`Welcome ${res.user.name}! Student account ready${res.offline ? ' [Offline Demo]' : ''}.`);
+        }
+
+        function logoutDemo() {
+            const st = loadDemoState();
+            st.currentUser = null;
+            saveDemoState(st);
+            closeModal('portalModal');
+            renderAuthNav();
+            renderListings();
+            showToast('Signed out of CampusCycle.');
+        }
+
+        function toggleWishlist(id) {
+            const st = loadDemoState();
+            const idx = st.wishlist.indexOf(id);
+            if (idx >= 0) {
+                st.wishlist.splice(idx, 1);
+                showToast('Removed from Wishlist');
+            } else {
+                st.wishlist.push(id);
+                showToast('Saved to Wishlist');
+            }
+            saveDemoState(st);
+            renderListings();
+        }
+
+        function reportListing(id) {
+            const item = listings.find(i => i.id === id);
+            if (!item) return;
+            const reason = prompt(`Report "${item.title}" to Campus Moderation:\nEnter reason:`, 'Misleading description or prohibited item');
+            if (!reason || !reason.trim()) return;
+            const st = loadDemoState();
+            st.reports.unshift({
+                id: Date.now(),
+                listingId: id,
+                listingTitle: item.title,
+                reason: reason.trim(),
+                reporterEmail: st.currentUser ? st.currentUser.email : 'guest@campus.edu',
+                status: 'OPEN',
+                createdAt: new Date().toISOString().slice(0, 10)
+            });
+            saveDemoState(st);
+            showToast('Report submitted to Campus Moderation.');
+        }
+
+        function openPortalModal(defaultTab) {
+            const st = loadDemoState();
+            if (!st.currentUser) { openAuthModal(); return; }
+            const u = st.currentUser;
+            const tabs = u.role === 'ADMIN'
+                ? [
+                    { id: 'moderation', label: `Moderation (${st.pendingModeration.length})` },
+                    { id: 'users', label: `Students (${st.accounts.filter(a => a.role !== 'ADMIN').length})` },
+                    { id: 'reports', label: `Reports (${st.reports.filter(r => r.status === 'OPEN').length})` },
+                    { id: 'wishlist', label: `Wishlist (${st.wishlist.length})` }
+                ]
+                : [
+                    { id: 'wishlist', label: `My Wishlist (${st.wishlist.length})` },
+                    { id: 'barters', label: `Barter Offers (${st.barterOffers.length})` },
+                    { id: 'mylistings', label: 'My Listings' },
+                    { id: 'reports', label: `My Reports (${st.reports.length})` }
+                ];
+            if (defaultTab && tabs.some(t => t.id === defaultTab)) currentPortalTab = defaultTab;
+            else if (!tabs.some(t => t.id === currentPortalTab)) currentPortalTab = tabs[0].id;
+
+            document.getElementById('portalHeader').innerHTML = `
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;padding-right:1.5rem;">
+                    <div>
+                        <h3 style="margin:0;color:var(--primary);">${u.role === 'ADMIN' ? 'Admin Moderation Console' : 'Student Marketplace Portal'}</h3>
+                        <p style="margin:0.15rem 0 0;font-size:0.84rem;color:var(--muted);">${escapeHtml(u.name)} · ${escapeHtml(u.email)} · <strong>${escapeHtml(u.role)}</strong></p>
+                    </div>
+                </div>
+            `;
+            document.getElementById('portalTabs').innerHTML = tabs.map(t =>
+                `<button type="button" class="tab-btn ${t.id === currentPortalTab ? 'active' : ''}" onclick="openPortalModal('${t.id}')">${t.label}</button>`
+            ).join('');
+
+            renderPortalBody(st, u);
+            document.getElementById('portalModal').classList.add('open');
+        }
+
+        function renderPortalBody(st, u) {
+            const body = document.getElementById('portalBody');
+            if (currentPortalTab === 'moderation' && u.role === 'ADMIN') {
+                body.innerHTML = st.pendingModeration.length
+                    ? st.pendingModeration.map(p => `
+                        <div class="portal-item">
+                            <div>
+                                <strong>${escapeHtml(p.title)}</strong> <span class="badge-type type-${p.type}">${formatType(p.type)}</span>
+                                <div style="font-size:0.8rem;color:var(--muted);">${escapeHtml(p.seller)} · ${escapeHtml(p.category)}</div>
+                            </div>
+                            <div style="display:flex;gap:0.4rem;">
+                                <button type="button" class="btn btn-primary btn-sm" onclick="moderatePending(${p.id}, true)">Approve</button>
+                                <button type="button" class="btn btn-outline btn-sm" style="color:#dc2626;border-color:#fecaca;" onclick="moderatePending(${p.id}, false)">Reject</button>
+                            </div>
+                        </div>
+                    `).join('')
+                    : '<p style="color:var(--muted);font-size:0.9rem;">All pending student listings have been reviewed.</p>';
+            } else if (currentPortalTab === 'users' && u.role === 'ADMIN') {
+                const students = st.accounts.filter(a => a.role !== 'ADMIN');
+                body.innerHTML = students.map(a => `
+                    <div class="portal-item">
+                        <div>
+                            <strong>${escapeHtml(a.name)}</strong> <span class="status-chip ${a.suspended ? 'danger' : (a.verified ? 'ok' : 'warn')}">${a.suspended ? 'SUSPENDED' : (a.verified ? 'VERIFIED' : 'UNVERIFIED')}</span>
+                            <div style="font-size:0.8rem;color:var(--muted);">${escapeHtml(a.email)} · ${escapeHtml(a.hostel || '')}</div>
+                        </div>
+                        <div style="display:flex;gap:0.4rem;">
+                            ${!a.verified ? `<button type="button" class="btn btn-primary btn-sm" onclick="adminUpdateUser(${a.id}, 'verify')">Verify</button>` : ''}
+                            <button type="button" class="btn btn-outline btn-sm" onclick="adminUpdateUser(${a.id}, '${a.suspended ? 'unsuspend' : 'suspend'}')">${a.suspended ? 'Unsuspend' : 'Suspend'}</button>
+                        </div>
+                    </div>
+                `).join('');
+            } else if (currentPortalTab === 'reports') {
+                const list = u.role === 'ADMIN' ? st.reports : st.reports.filter(r => r.reporterEmail === u.email);
+                body.innerHTML = list.length ? list.map(r => `
+                    <div class="portal-item">
+                        <div>
+                            <strong>${escapeHtml(r.listingTitle)}</strong> <span class="status-chip ${r.status === 'RESOLVED' ? 'ok' : 'warn'}">${r.status}</span>
+                            <div style="font-size:0.8rem;color:var(--muted);">${escapeHtml(r.reason)} (${escapeHtml(r.createdAt)})</div>
+                        </div>
+                        ${u.role === 'ADMIN' && r.status === 'OPEN' ? `<button type="button" class="btn btn-primary btn-sm" onclick="resolveReport(${r.id})">Resolve</button>` : ''}
+                    </div>
+                `).join('') : '<p style="color:var(--muted);font-size:0.9rem;">No reports submitted.</p>';
+            } else if (currentPortalTab === 'barters') {
+                body.innerHTML = st.barterOffers.length ? st.barterOffers.map(b => `
+                    <div class="portal-item">
+                        <div>
+                            <strong>${escapeHtml(b.offerText)}</strong> ⇄ <strong>${escapeHtml(b.listingTitle)}</strong>
+                            <div style="font-size:0.8rem;color:var(--muted);">Offered $${b.offerValue} vs Target $${b.targetValue} · Status: <span class="status-chip warn">${b.status}</span></div>
+                        </div>
+                    </div>
+                `).join('') : '<p style="color:var(--muted);font-size:0.9rem;">No barter offers sent yet.</p>';
+            } else if (currentPortalTab === 'mylistings') {
+                const mine = listings.filter(l => l.ownerEmail === u.email || l.seller.toLowerCase().includes(u.name.toLowerCase()));
+                body.innerHTML = mine.length ? mine.map(l => `
+                    <div class="portal-item">
+                        <div>
+                            <strong>${escapeHtml(l.title)}</strong> <span class="badge-type type-${l.type}">${formatType(l.type)}</span>
+                            <div style="font-size:0.8rem;color:var(--muted);">${formatPrice(l)} · ${escapeHtml(l.category)}</div>
+                        </div>
+                        <button type="button" class="btn btn-outline btn-sm" style="color:#dc2626;" onclick="deleteDemoListing(${l.id})">Delete</button>
+                    </div>
+                `).join('') : '<p style="color:var(--muted);font-size:0.9rem;">You have not posted a listing yet. Click "Post Listing" in the navbar.</p>';
+            } else {
+                const wished = listings.filter(l => st.wishlist.includes(l.id));
+                body.innerHTML = wished.length ? wished.map(l => `
+                    <div class="portal-item">
+                        <div>
+                            <strong>${escapeHtml(l.title)}</strong> · ${formatPrice(l)}
+                            <div style="font-size:0.8rem;color:var(--muted);">${escapeHtml(l.seller)}</div>
+                        </div>
+                        <div style="display:flex;gap:0.4rem;">
+                            <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('portalModal');showDetail(${l.id})">View</button>
+                            <button type="button" class="btn btn-outline btn-sm" onclick="toggleWishlist(${l.id});openPortalModal('wishlist')">Remove</button>
+                        </div>
+                    </div>
+                `).join('') : '<p style="color:var(--muted);font-size:0.9rem;">Your wishlist is empty. Click the heart icon on any item card.</p>';
+            }
+        }
+
+        function moderatePending(id, approve) {
+            const st = loadDemoState();
+            const idx = st.pendingModeration.findIndex(p => p.id === id);
+            if (idx < 0) return;
+            const [item] = st.pendingModeration.splice(idx, 1);
+            saveDemoState(st);
+            if (approve) {
+                item.status = 'APPROVED';
+                listings.unshift(item);
+                localStorage.setItem('campuscycle_listings', JSON.stringify(listings));
+                renderListings();
+                showToast(`Approved "${item.title}" — now live in catalog!`);
+            } else {
+                showToast(`Rejected "${item.title}".`);
+            }
+            openPortalModal('moderation');
+        }
+
+        function adminUpdateUser(userId, action) {
+            const st = loadDemoState();
+            const acc = st.accounts.find(a => a.id === userId);
+            if (!acc) return;
+            if (action === 'verify') acc.verified = true;
+            if (action === 'suspend') acc.suspended = true;
+            if (action === 'unsuspend') acc.suspended = false;
+            saveDemoState(st);
+            showToast(`Updated ${acc.name}: ${action}`);
+            openPortalModal('users');
+        }
+
+        function resolveReport(reportId) {
+            const st = loadDemoState();
+            const r = st.reports.find(x => x.id === reportId);
+            if (r) r.status = 'RESOLVED';
+            saveDemoState(st);
+            showToast('Report marked as resolved');
+            openPortalModal('reports');
+        }
+
+        function deleteDemoListing(id) {
+            listings = listings.filter(l => l.id !== id);
+            localStorage.setItem('campuscycle_listings', JSON.stringify(listings));
+            renderListings();
+            openPortalModal('mylistings');
+            showToast('Listing removed');
+        }
 
         function renderListings() {
             const grid = document.getElementById('itemsGrid');
@@ -562,6 +1058,8 @@
             }
 
             filtered.forEach(item => {
+                const st = loadDemoState();
+                const wished = st.wishlist.includes(item.id);
                 const card = document.createElement('div');
                 card.className = 'card';
                 card.innerHTML = `
@@ -569,9 +1067,14 @@
                         <i class="fa-solid ${item.icon}"></i>
                     </div>
                     <div class="card-body">
-                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem; gap:0.35rem;">
                             <span class="badge-type type-${item.type}">${formatType(item.type)}</span>
-                            <span style="font-weight:700; color:var(--primary-dark);">${formatPrice(item)}</span>
+                            <div style="display:flex;align-items:center;gap:0.35rem;">
+                                <span style="font-weight:700; color:var(--primary-dark);">${formatPrice(item)}</span>
+                                <button type="button" class="wish-btn ${wished ? 'active' : ''}" onclick="toggleWishlist(${item.id})" title="Toggle Wishlist">
+                                    <i class="fa-${wished ? 'solid' : 'regular'} fa-heart"></i>
+                                </button>
+                            </div>
                         </div>
                         <h3 class="card-title">${escapeHtml(item.title)}</h3>
                         <p class="card-meta" style="margin-bottom:0.8rem;">${escapeHtml(truncate(item.description, 75))}</p>
@@ -676,8 +1179,14 @@
         }
 
         function openBarterModal(idOrTitle, price) {
+            const st = loadDemoState();
+            const senderInput = document.getElementById('barterSenderName');
+            if (st.currentUser && senderInput && !senderInput.value) {
+                senderInput.value = `${st.currentUser.name} (${st.currentUser.hostel || 'Campus'})`;
+            }
             const item = typeof idOrTitle === 'number' ? listings.find(i => i.id === idOrTitle) : null;
             const title = item ? item.title : String(idOrTitle);
+            currentBarterTarget = { id: item ? item.id : null, title };
             const targetPrice = item ? (item.price || 25) : price;
             if (targetPrice && document.getElementById('barterTargetValue')) {
                 document.getElementById('barterTargetValue').value = targetPrice;
@@ -688,6 +1197,11 @@
         }
 
         function openPostModal() {
+            const st = loadDemoState();
+            const sellerInput = document.getElementById('postSeller');
+            if (st.currentUser && sellerInput && !sellerInput.value) {
+                sellerInput.value = `${st.currentUser.name} (${st.currentUser.hostel || 'Campus'})`;
+            }
             document.getElementById('postModal').classList.add('open');
         }
 
@@ -720,9 +1234,12 @@
                 <div style="background:#f0fdf4; padding:0.75rem 1rem; border-radius:8px; border:1px solid #bbf7d0; margin-bottom:1.5rem;">
                     <p style="margin:0; font-size:0.85rem; color:#166534;"><i class="fa-solid fa-user-graduate"></i> Posted by: <strong>${escapeHtml(item.seller)}</strong></p>
                 </div>
-                <div style="display:flex; justify-content:flex-end; gap:0.5rem;">
-                    <button onclick="closeModal('detailModal')" class="btn" style="background:#f1f5f9;">Close</button>
-                    ${getActionBtn(item)}
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+                    <button onclick="reportListing(${item.id})" class="btn btn-outline btn-sm" style="color:#dc2626;border-color:#fecaca;"><i class="fa-solid fa-flag"></i> Report</button>
+                    <div style="display:flex; gap:0.5rem;">
+                        <button onclick="closeModal('detailModal')" class="btn" style="background:#f1f5f9;">Close</button>
+                        ${getActionBtn(item)}
+                    </div>
                 </div>
             `;
             document.getElementById('detailModal').classList.add('open');
@@ -730,12 +1247,31 @@
 
         function submitBarterForm(e) {
             e.preventDefault();
+            const st = loadDemoState();
+            const offerText = document.getElementById('barterOfferItem').value.trim();
+            const offerValue = Number(document.getElementById('barterOfferValue').value) || 0;
+            const targetValue = Number(document.getElementById('barterTargetValue').value) || 0;
+            st.barterOffers.unshift({
+                id: Date.now(),
+                listingId: currentBarterTarget ? currentBarterTarget.id : null,
+                listingTitle: currentBarterTarget ? currentBarterTarget.title : document.getElementById('barterItemTarget').innerText.replace('Target Item: ', ''),
+                offerText,
+                offerValue,
+                targetValue,
+                cashDiff: targetValue - offerValue,
+                proposerEmail: st.currentUser ? st.currentUser.email : 'guest@campus.edu',
+                proposerName: st.currentUser ? st.currentUser.name : 'Campus Student',
+                status: 'PENDING',
+                createdAt: new Date().toISOString().slice(0, 10)
+            });
+            saveDemoState(st);
             alert('Barter trade proposal submitted successfully to the listing owner!');
             closeModal('barterModal');
         }
 
         function submitNewListing(e) {
             e.preventDefault();
+            const st = loadDemoState();
             const newItem = {
                 id: Date.now(),
                 title: document.getElementById('postTitle').value,
@@ -744,6 +1280,7 @@
                 price: parseFloat(document.getElementById('postPrice').value || 0),
                 description: document.getElementById('postDescription').value,
                 seller: document.getElementById('postSeller').value,
+                ownerEmail: st.currentUser ? st.currentUser.email : 'guest@campus.edu',
                 icon: getCategoryIcon(document.getElementById('postCategory').value),
                 bg: "#e0f2fe",
                 color: "#0284c7"
@@ -776,6 +1313,7 @@
         }
 
         // Initial Render
+        renderAuthNav();
         renderListings();
     </script>
 </body>
