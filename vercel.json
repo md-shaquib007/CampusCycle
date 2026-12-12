@@ -21,8 +21,20 @@
       "dest": "/src/main/webapp/css/$1"
     },
     {
-      "src": "/api/health",
-      "dest": "/src/main/webapp/api/health/index.html"
+      "src": "/api/(.*)",
+      "dest": "https://campuscycle-5m5g.onrender.com/api/$1"
+    },
+    {
+      "src": "/(home|listings|listing|login|register|logout|dashboard|profile|wishlist|barter|chat|report|sustainability|forgot-password)(.*)",
+      "dest": "https://campuscycle-5m5g.onrender.com/$1$2"
+    },
+    {
+      "src": "/admin/(.*)",
+      "dest": "https://campuscycle-5m5g.onrender.com/admin/$1"
+    },
+    {
+      "src": "/uploads/(.*)",
+      "dest": "https://campuscycle-5m5g.onrender.com/uploads/$1"
     },
     {
       "src": "/robots.txt",

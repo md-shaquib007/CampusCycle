@@ -29,6 +29,27 @@
         <a href="${pageContext.request.contextPath}/forgot-password">Forgot password?</a><br>
         Don't have an account? <a href="${pageContext.request.contextPath}/register">Register</a>
     </p>
+
+    <div style="margin-top:1.25rem;padding:0.9rem;border-radius:10px;background:#f0fdf4;border:1px solid #bbf7d0;font-size:0.84rem;">
+        <div style="font-weight:700;color:#166534;margin-bottom:0.5rem;">Quick Demo Sign-In</div>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.5rem;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="fillDemoLogin('admin@college.edu','admin123')">Admin Demo</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="fillDemoLogin('rohan@college.edu','admin123')">Student Demo</button>
+        </div>
+        <div style="color:#475569;line-height:1.5;">
+            Admin: <code>admin@college.edu / admin123</code><br>
+            Student: <code>rohan@college.edu / admin123</code>
+        </div>
+    </div>
 </div>
+<script>
+    function fillDemoLogin(email, password) {
+        var form = document.querySelector('form[action$="/login"]');
+        if (!form) return;
+        form.querySelector('input[name="email"]').value = email;
+        form.querySelector('input[name="password"]').value = password;
+        form.submit();
+    }
+</script>
 
 <jsp:include page="includes/footer.jsp"/>
